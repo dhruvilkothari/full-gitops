@@ -39,3 +39,11 @@ check. One HTTP test-client deprecation warning remains.
 The user observed `http_requests_total` with GET /test = 3 and GET /bye = 2,
 both with status code 200. Counts are per running application process and
 reset when that process restarts.
+
+### Metrics code pushed
+
+The Git revision `c38d159` contains the metrics changes. Flux fetched this
+revision. At the time of checking, Docker Hub's latest matching build was
+`1.0.9-db8e678` and the running Deployment still used `1.0.7-af209f5`.
+The metrics image still needs a successful Jenkins publish and a manual
+Helm values tag update.
