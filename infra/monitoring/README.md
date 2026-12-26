@@ -141,3 +141,14 @@ git push
 
 After Flux reconciles, open Grafana Dashboards and search for
 `FastAPI Task API`. Generate traffic to populate the charts.
+
+### Dashboard verification
+
+The user confirmed the FastAPI Task API dashboard is working in Grafana.
+
+## Next exercise — Alerting
+
+Prometheus evaluates alert rules. Alertmanager receives firing alerts and routes
+notifications. Start with API availability and HTTP 5xx error rate, then add
+latency and workload alerts. Notification delivery requires a configured
+receiver.
