@@ -1,0 +1,10 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: full-gitops
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: https://github.com/dhruvilkothari/full-gitops.git
+  ref:
+    branch: main

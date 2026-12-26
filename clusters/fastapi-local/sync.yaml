@@ -1,0 +1,17 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: fastapi-local
+  namespace: flux-system
+spec:
+  interval: 1m
+  path: ./clusters/fastapi-local
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: full-gitops
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: fastapi-task-api
+      namespace: flux-system

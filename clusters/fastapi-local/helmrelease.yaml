@@ -1,0 +1,19 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: fastapi-task-api
+  namespace: flux-system
+spec:
+  interval: 1m
+  releaseName: fastapi-task-api
+  targetNamespace: fastapi-local
+  storageNamespace: fastapi-local
+  chart:
+    spec:
+      chart: ./infra/fastapi-task-api
+      reconcileStrategy: Revision
+      sourceRef:
+        kind: GitRepository
+        name: full-gitops
+  driftDetection:
+    mode: enabled
