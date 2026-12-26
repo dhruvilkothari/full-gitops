@@ -4,3 +4,4 @@ resources:
   - repository.yaml
   - release.yaml
   - servicemonitor-fastapi.yaml
+  - dashboard-fastapi.yaml

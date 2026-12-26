@@ -125,3 +125,19 @@ The deployed FastAPI image must include HTTP instrumentation for
 
 The user confirmed successful Grafana login. Next, use Grafana Explore
 with the Prometheus data source to query FastAPI request counts and latency.
+
+### FastAPI Grafana dashboard
+
+`kube-prometheus-stack/dashboard-fastapi.yaml` provisions a dashboard through
+the Grafana sidecar. It uses the existing Prometheus data source and shows
+request rate, p95 latency, 5xx error rate and requests over five minutes.
+
+~~~bash
+cd /mnt/d/Devops
+git add infra/monitoring/kube-prometheus-stack infra/monitoring/README.md
+git commit -m "Add FastAPI Grafana dashboard"
+git push
+~~~
+
+After Flux reconciles, open Grafana Dashboards and search for
+`FastAPI Task API`. Generate traffic to populate the charts.
