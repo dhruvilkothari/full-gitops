@@ -55,7 +55,16 @@ pipeline {
                         export DOCKER_CONFIG="$(mktemp -d)"
                         trap 'rm -rf "$DOCKER_CONFIG"' EXIT
                         printf '%s' "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin
-                        docker push "$IMAGE_REPO:$IMAGE_TAG"
+                        for attempt in 1 2 3; do
+                            if docker push "$IMAGE_REPO:$IMAGE_TAG"; then
+                                exit 0
+                            fi
+                            if [ "$attempt" -lt 3 ]; then
+                                echo "Push failed; retrying in $((attempt * 10)) seconds"
+                                sleep "$((attempt * 10))"
+                            fi
+                        done
+                        exit 1
                     '''
                 }
             }
