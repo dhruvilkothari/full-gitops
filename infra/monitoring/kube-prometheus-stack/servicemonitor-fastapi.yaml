@@ -1,0 +1,17 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: fastapi-task-api
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - fastapi-local
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fastapi-task-api
+      app.kubernetes.io/instance: fastapi-task-api
+  endpoints:
+    - port: http
+      path: /metrics/
+      interval: 30s

@@ -90,3 +90,38 @@ several pods and can consume substantial WSL memory.
 
 Next, add a ServiceMonitor for the FastAPI Service. The Prometheus selector
 is configured to discover ServiceMonitors across namespaces.
+
+### Connect FastAPI to Prometheus
+
+The monitoring HelmRelease is ready. The FastAPI Service has a named `http`
+port and labels `app.kubernetes.io/name=fastapi-task-api` and
+`app.kubernetes.io/instance=fastapi-task-api`.
+
+`servicemonitor-fastapi.yaml` selects that Service in `fastapi-local` and
+asks Prometheus to scrape `/metrics/` every 30 seconds. The ServiceMonitor
+lives in `monitoring`, where the Prometheus instance can discover it.
+
+Validate and publish
+
+~~~bash
+cd /mnt/d/Devops
+kubectl --context=kind-lab apply --dry-run=server -f infra/monitoring/kube-prometheus-stack/servicemonitor-fastapi.yaml
+git add infra/monitoring/kube-prometheus-stack infra/monitoring/README.md
+git commit -m "Add FastAPI ServiceMonitor"
+git push
+~~~
+
+Check the monitor after Flux reconciles
+
+~~~bash
+kubectl --context=kind-lab get servicemonitors -n monitoring
+kubectl --context=kind-lab describe servicemonitor fastapi-task-api -n monitoring
+~~~
+
+The deployed FastAPI image must include HTTP instrumentation for
+`http_requests_total` and `http_request_duration_seconds` to appear.
+
+### Grafana access
+
+The user confirmed successful Grafana login. Next, use Grafana Explore
+with the Prometheus data source to query FastAPI request counts and latency.
