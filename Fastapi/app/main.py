@@ -19,7 +19,7 @@ def test():
 @app.get("/bye")
 def test():
     return {
-        "message": "BYE",
+        "message": "BYE WORLD 1",
         "status_code": 200
     }
 
