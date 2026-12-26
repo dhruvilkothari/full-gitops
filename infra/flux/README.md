@@ -76,3 +76,18 @@ To test reconciliation, edit `replicaCount` in
 ~~~bash
 kubectl --context=kind-lab get pods -n fastapi-local -w
 ~~~
+
+### First reconciliation observation
+
+The user observed HelmRelease `fastapi-task-api` running an upgrade and
+Helm revision 13 in `pending-upgrade`, with chart revision
+`0.1.0+f08191a11941`. New Pods were starting while an older Pod remained
+ready. Completion has not yet been confirmed.
+
+Check with
+
+~~~bash
+kubectl get kustomizations,helmreleases -n flux-system
+helm history fastapi-task-api -n fastapi-local
+kubectl rollout status deployment/fastapi-task-api -n fastapi-local
+~~~
