@@ -8,7 +8,7 @@ client = TestClient(app)
 def test_hello():
     response = client.get("/")
     assert response.status_code == 200
-    assert response.json() == {"message": "Hello world"}
+    assert response.json() == {"message": "Hello world", "new_api": True}
 
 
 def test_test_endpoint():
@@ -21,3 +21,4 @@ def test_docs():
     response = client.get("/docs")
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
+
