@@ -1,8 +1,13 @@
-﻿from fastapi import FastAPI
+from fastapi import FastAPI
 import uvicorn
+from prometheus_client import make_asgi_app
+
+from app.metrics import HTTPMetricsMiddleware
 
 app = FastAPI(title="Task Management API")
 
+app.add_middleware(HTTPMetricsMiddleware)
+app.mount("/metrics", make_asgi_app())
 
 @app.get("/")
 def get_hello():
@@ -17,7 +22,7 @@ def test():
     }
 
 @app.get("/bye")
-def test():
+def get_bye():
     return {
         "message": "BYE WORLD 1",
         "status_code": 200

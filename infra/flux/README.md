@@ -219,3 +219,33 @@ file and check that the image is built and pushed.
 
 The pipeline change has not yet been executed in Jenkins. Keep image update
 automation suspended until the behavior is confirmed.
+
+### Jenkins change detection verified
+
+The user confirmed both outcomes in Jenkins
+
+- Infrastructure-only changes reported `Build application: false` and skipped the image build.
+- FastAPI changes reported `Build application: true`.
+
+Image update automation remains suspended until Git write access is available
+and the automation destination and rollback behavior have been reviewed.
+
+### Automation readiness check
+
+The live ImagePolicy selected `1.0.9-db8e678` and was Ready.
+The ImageUpdateAutomation was suspended. The `full-gitops` GitRepository
+had no secret reference, so Git write access has not been configured.
+Automation remains paused pending an authorized Git write source and
+review of the destination branch.
+
+### Push destination decision
+
+The user chose direct pushes to `main` for this lab. The automation manifest
+already specifies `git.push.branch: main`. Keep it suspended until an
+authorized write-enabled Git source is available. Direct pushes can deploy
+a selected image without a review step.
+
+### Image automation deferred
+
+The lab will continue with manual image-tag updates in Git. ImagePolicy
+can still report a selected tag. ImageUpdateAutomation remains suspended.
