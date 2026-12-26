@@ -187,3 +187,35 @@ will use it to edit Git once write access and automation are configured.
 
 Commit and push the marker and any pending image policy manifests. Review
 the diff before committing.
+
+### Prepare image update automation
+
+`image-update-automation.yaml` points to the Git source and the chart directory.
+Its `Setters` strategy updates the marked tag using the ImagePolicy.
+It is deliberately suspended. No Git writes occur while suspended.
+
+Before enabling it, arrange Git write access for the source and prevent Jenkins
+from publishing a new image on infrastructure-only commits. Otherwise a Flux
+image update can trigger a new Jenkins image, creating a feedback loop.
+Review the destination branch and commit author before enabling.
+
+Validate in WSL
+
+~~~bash
+cd /mnt/d/Devops
+kubectl --context=kind-lab apply --dry-run=server -f infra/flux/image-update-automation.yaml
+~~~
+
+### Prevent Jenkins feedback loops
+
+The root `Jenkinsfile` compares the current commit with the previous successful
+build for changes under `Fastapi/`. The test, build and push stages run when
+application files change. Infrastructure-only commits skip these stages.
+The first build runs if there is no previous successful commit.
+
+After pushing this change, check a build triggered by an infrastructure-only
+commit. It should report `Build application: false`. Then change a FastAPI
+file and check that the image is built and pushed.
+
+The pipeline change has not yet been executed in Jenkins. Keep image update
+automation suspended until the behavior is confirmed.

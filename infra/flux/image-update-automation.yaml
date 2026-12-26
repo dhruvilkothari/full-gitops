@@ -1,0 +1,24 @@
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: fastapi-task-api
+  namespace: flux-system
+spec:
+  suspend: true
+  interval: 1m
+  sourceRef:
+    kind: GitRepository
+    name: full-gitops
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: Flux Image Automation
+        email: flux-image-automation@example.com
+    push:
+      branch: main
+  update:
+    path: ./infra/fastapi-task-api
+    strategy: Setters
