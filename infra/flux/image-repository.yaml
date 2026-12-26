@@ -1,0 +1,8 @@
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: fastapi-task-api
+  namespace: flux-system
+spec:
+  image: kotharidhruvil/fastapi-task-api
+  interval: 1m

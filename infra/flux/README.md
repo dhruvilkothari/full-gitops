@@ -91,3 +91,99 @@ kubectl get kustomizations,helmreleases -n flux-system
 helm history fastapi-task-api -n fastapi-local
 kubectl rollout status deployment/fastapi-task-api -n fastapi-local
 ~~~
+
+### Scaling exercise result
+
+The user confirmed that changing `replicaCount` in Git and pushing it
+successfully reconciled the FastAPI deployment through Flux.
+
+## 4. Practice rollback with Git
+
+Find the commit that changed only the replica count with `git log --oneline
+-- infra/fastapi-task-api/values.yaml`. Inspect it with `git show <commit>`.
+Use `git revert <commit>` and push the resulting commit to restore the earlier
+value. Flux will reconcile the chart and Helm will create a new revision.
+
+Verify with `kubectl get deployment -n fastapi-local` and
+`helm history fastapi-task-api -n fastapi-local`.
+
+### Rollback exercise result
+
+The user confirmed completion of the Git revert exercise.
+
+## 5. Flux image automation
+
+The next exercise will explore ImageRepository, ImagePolicy, and
+ImageUpdateAutomation. Jenkins currently publishes tags shaped like
+`1.0.<build-number>-<commit>`. Flux can select a newer build and commit
+the selected tag to the Helm chart values in Git. Review the tag policy and
+existing deployment ownership before enabling automation.
+
+### Install image controllers
+
+The default Flux installation omits the image controllers. Install them in WSL
+
+~~~bash
+flux install --context=kind-lab \
+  --components-extra=image-reflector-controller,image-automation-controller
+kubectl --context=kind-lab get pods -n flux-system
+flux check --context=kind-lab
+~~~
+
+Look for both new controllers to be Running. This step alone does not update
+any Git files or image tags.
+
+[Flux optional components](https://fluxcd.io/flux/installation/configuration/optional-components/)
+
+### Discover FastAPI images
+
+The image controllers were reported working. `image-repository.yaml` tells
+Image Reflector Controller to scan Docker Hub every minute.
+
+Run from WSL
+
+~~~bash
+cd /mnt/d/Devops
+kubectl --context=kind-lab apply -f infra/flux/image-repository.yaml
+kubectl --context=kind-lab get imagerepositories -n flux-system
+kubectl --context=kind-lab describe imagerepository fastapi-task-api -n flux-system
+~~~
+
+Look for Ready=True and a successful scan. This step discovers tags only;
+it does not change the deployed image. Commit and push the manifest and
+Kustomization so Flux can manage them from Git.
+
+### Select the newest Jenkins image
+
+`image-policy.yaml` selects tags matching `1.0.<build>-<7-character-sha>`.
+The filter extracts the build number and numerical ascending order selects
+the largest value. This assumes one Jenkins job with increasing build numbers.
+
+Run from WSL
+
+~~~bash
+cd /mnt/d/Devops
+kubectl --context=kind-lab apply -f infra/flux/image-policy.yaml
+kubectl --context=kind-lab get imagepolicies -n flux-system
+kubectl --context=kind-lab describe imagepolicy fastapi-task-api -n flux-system
+~~~
+
+Look for Ready=True and the selected full image tag. Commit and push the
+manifest and Kustomization to keep Git aligned. The policy selects a tag
+without changing the chart or deployment.
+
+### Mark the Helm image tag
+
+In `infra/fastapi-task-api/values.yaml`, the image tag now has a Flux
+setter marker:
+
+~~~yaml
+tag: "1.0.7-af209f5" # {"$imagepolicy": "flux-system:fastapi-task-api:tag"}
+~~~
+
+The marker identifies the namespace, ImagePolicy name and tag field.
+It does not change the deployed image on its own. ImageUpdateAutomation
+will use it to edit Git once write access and automation are configured.
+
+Commit and push the marker and any pending image policy manifests. Review
+the diff before committing.
