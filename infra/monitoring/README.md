@@ -47,3 +47,46 @@ revision. At the time of checking, Docker Hub's latest matching build was
 `1.0.9-db8e678` and the running Deployment still used `1.0.7-af209f5`.
 The metrics image still needs a successful Jenkins publish and a manual
 Helm values tag update.
+
+## Deploy kube-prometheus-stack with Flux
+
+The Flux Kustomization includes `infra/monitoring/kube-prometheus-stack`.
+Its HelmRepository supplies chart packages from Prometheus Community.
+The HelmRelease installs Prometheus, Grafana, Alertmanager and the
+Prometheus Operator into the `monitoring` namespace. Helm stores the
+release record in `flux-system`.
+
+The chart is pinned to version `96.11.0`. The release allows the chart to
+create or replace its CRDs, which are cluster-wide. Existing monitoring CRDs
+were present in kind-lab, but no Prometheus or Grafana workloads were found.
+
+Validate and publish from WSL
+
+~~~bash
+cd /mnt/d/Devops
+kubectl --context=kind-lab kustomize clusters/fastapi-local > /dev/null
+kubectl --context=kind-lab apply --dry-run=server -f infra/monitoring/kube-prometheus-stack/repository.yaml
+kubectl --context=kind-lab apply --dry-run=server -f infra/monitoring/kube-prometheus-stack/release.yaml
+git add clusters/fastapi-local/kustomization.yaml infra/monitoring
+git commit -m "Deploy monitoring stack through Flux"
+git push
+~~~
+
+After Flux fetches the commit, watch
+
+~~~bash
+kubectl --context=kind-lab get helmrepositories,helmreleases -n flux-system
+kubectl --context=kind-lab get pods,svc -n monitoring
+~~~
+
+Open Grafana after its Service is ready
+
+~~~bash
+kubectl --context=kind-lab -n monitoring port-forward svc/monitoring-grafana 3000:80
+~~~
+
+Open http://localhost:3000. Keep the port-forward running. The stack needs
+several pods and can consume substantial WSL memory.
+
+Next, add a ServiceMonitor for the FastAPI Service. The Prometheus selector
+is configured to discover ServiceMonitors across namespaces.

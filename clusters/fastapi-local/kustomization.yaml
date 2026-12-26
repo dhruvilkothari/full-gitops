@@ -4,3 +4,4 @@ resources:
   - ../../infra/flux
   - sync.yaml
   - helmrelease.yaml
+  - ../../infra/monitoring/kube-prometheus-stack
