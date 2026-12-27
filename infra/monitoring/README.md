@@ -152,3 +152,39 @@ Prometheus evaluates alert rules. Alertmanager receives firing alerts and routes
 notifications. Start with API availability and HTTP 5xx error rate, then add
 latency and workload alerts. Notification delivery requires a configured
 receiver.
+
+## Alertmanager preflight
+
+A read-only check confirmed that all kind-lab nodes are Ready, Flux
+Kustomizations and HelmReleases are Ready, and Prometheus, Grafana and
+Alertmanager pods are running. All four FastAPI targets reported `up=1`.
+
+Prometheus discovered one Alertmanager endpoint. At the time of inspection,
+`Watchdog` and `etcdInsufficientMembers` were firing, with additional
+cluster alerts pending. The stack already includes default PrometheusRules.
+Notification delivery has not been verified.
+
+No alert rules or notification routes were changed during this check.
+Next, add FastAPI-specific availability and 5xx-rate rules through Flux.
+
+## FastAPI alert rules
+
+`kube-prometheus-stack/prometheusrule-fastapi.yaml` defines two alerts:
+
+- `FastAPIUnavailable` fires after no healthy FastAPI scrape target exists for 2 minutes.
+- `FastAPIHighErrorRate` fires when the 5xx ratio over 5 minutes exceeds 5% continuously for 5 minutes.
+
+The `release: monitoring` label matches the Prometheus rule selector.
+Prometheus evaluates these rules and forwards firing alerts to Alertmanager.
+Notification delivery has not been configured or verified.
+
+~~~bash
+cd /mnt/d/Devops
+kubectl --context=kind-lab apply --dry-run=server -f infra/monitoring/kube-prometheus-stack/prometheusrule-fastapi.yaml
+git add infra/monitoring/kube-prometheus-stack infra/monitoring/README.md
+git commit -m "Add FastAPI availability and error-rate alerts"
+git push
+kubectl --context=kind-lab get prometheusrules -n monitoring
+~~~
+
+After reconciliation, inspect the rules in the Prometheus UI under Status > Rules.

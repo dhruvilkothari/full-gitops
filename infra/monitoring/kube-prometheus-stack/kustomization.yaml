@@ -5,3 +5,4 @@ resources:
   - release.yaml
   - servicemonitor-fastapi.yaml
   - dashboard-fastapi.yaml
+  - prometheusrule-fastapi.yaml
